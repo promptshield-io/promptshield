@@ -1,5 +1,12 @@
 # @promptshield/ignore
 
+## 2.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`697be11`](https://github.com/promptshield-io/promptshield/commit/697be116e63dcb030f2e835410d92464a420a37c)]:
+  - @promptshield/core@1.0.1
+
 ## 2.0.0
 
 ### Major Changes

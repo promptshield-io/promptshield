@@ -97,6 +97,23 @@ const decodeBase64 = (value: string): string => {
 };
 
 /**
+ * Returns `decoded` if it is non-empty and at least 70% printable ASCII;
+ * otherwise returns `null`.
+ */
+const filterLikelyReadable = (decoded: string): string | null => {
+  if (!decoded) return null;
+
+  let printable = 0;
+
+  for (const c of decoded) {
+    const code = c.charCodeAt(0);
+    if (code >= 32 && code <= 126) printable++;
+  }
+
+  return printable / decoded.length >= 0.7 ? decoded : null;
+};
+
+/**
  * Attempts Base64 decoding and verifies printable ASCII ratio.
  *
  * This reduces false positives from hashes, UUIDs, and random tokens.
@@ -105,7 +122,7 @@ const decodeBase64 = (value: string): string => {
  */
 const decodeBase64IfLikely = (value: string): string | null => {
   try {
-    const cleaned = value.replace(/\s+/g, "");
+    const cleaned = value.replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, "");
 
     if (
       cleaned.length < BASE64_MIN_LENGTH ||
@@ -113,19 +130,7 @@ const decodeBase64IfLikely = (value: string): string | null => {
     )
       return null;
 
-    const decoded = decodeBase64(cleaned);
-    if (!decoded) return null;
-
-    let printable = 0;
-
-    for (const c of decoded) {
-      const code = c.charCodeAt(0);
-      if (code >= 32 && code <= 126) printable++;
-    }
-
-    const ratio = printable / decoded.length;
-
-    return ratio >= 0.7 ? decoded : null;
+    return filterLikelyReadable(decodeBase64(cleaned));
   } catch {
     return null;
   }
@@ -146,18 +151,7 @@ const decodeHexIfLikely = (value: string): string | null => {
       bytes[i] = parseInt(value.slice(i * 2, i * 2 + 2), 16);
     }
 
-    const decoded = new TextDecoder().decode(bytes);
-
-    let printable = 0;
-
-    for (const c of decoded) {
-      const code = c.charCodeAt(0);
-      if (code >= 32 && code <= 126) printable++;
-    }
-
-    const ratio = printable / decoded.length;
-
-    return ratio >= 0.7 ? decoded : null;
+    return filterLikelyReadable(new TextDecoder().decode(bytes));
   } catch {
     return null;
   }

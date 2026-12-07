@@ -3,6 +3,7 @@ import {
   ThreatCategory,
   type ThreatReportWithoutLocation,
 } from "./types";
+import { hasNonAscii } from "./utils";
 
 /**
  * Unicode script detectors.
@@ -60,6 +61,8 @@ export const scanHomoglyphs = (
   text: string,
   options: ScanOptions = {},
 ): ThreatReportWithoutLocation[] => {
+  if (!hasNonAscii(text)) return [];
+
   // Clone regex to avoid shared lastIndex mutation during concurrent scans
   const regex = new RegExp(WORD_REGEX);
   let match: RegExpExecArray | null = regex.exec(text);
@@ -71,6 +74,11 @@ export const scanHomoglyphs = (
   while (match !== null) {
     const word = match[0];
     const index = match.index;
+
+    if (!hasNonAscii(word)) {
+      match = regex.exec(text);
+      continue;
+    }
 
     const hasLatin = LATIN.test(word);
     const hasCyrillic = CYRILLIC.test(word);

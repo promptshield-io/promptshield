@@ -3,6 +3,7 @@ import {
   ThreatCategory,
   type ThreatReportWithoutLocation,
 } from "./types";
+import { hasNonAscii } from "./utils";
 
 /**
  * Unicode normalization detector.
@@ -51,6 +52,7 @@ export const scanNormalization = (
   options: ScanOptions = {},
 ): ThreatReportWithoutLocation[] => {
   if (options.minSeverity === "CRITICAL") return [];
+  if (!hasNonAscii(text)) return [];
 
   const threats: ThreatReportWithoutLocation[] = [];
 
@@ -94,7 +96,7 @@ export const scanNormalization = (
   };
 
   for (const char of text) {
-    const normChar = char.normalize("NFKC");
+    const normChar = char.charCodeAt(0) < 128 ? char : char.normalize("NFKC");
 
     if (char !== normChar) {
       if (spanStart === -1) {

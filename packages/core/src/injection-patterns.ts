@@ -175,18 +175,34 @@ const INJECTION_RULES: InjectionRule[] = [
  * The returned `map` array stores the original source index
  * corresponding to each normalized character.
  */
+const COMBINING_MARKS = /\p{M}+/gu;
+
 const normalizeWithMap = (text: string) => {
   const normalizedChars: string[] = [];
   const map: number[] = [];
 
   for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+
+    if (code < 128) {
+      if (code >= 97 && code <= 122) {
+        normalizedChars.push(text[i]);
+        map.push(i);
+      } else if (code >= 65 && code <= 90) {
+        normalizedChars.push(String.fromCharCode(code + 32));
+        map.push(i);
+      }
+      continue;
+    }
+
     const normalized = text[i]
       .normalize("NFKD")
-      .replace(/\p{M}+/gu, "")
+      .replace(COMBINING_MARKS, "")
       .toLowerCase();
 
     for (const ch of normalized) {
-      if (/[a-z]/.test(ch)) {
+      const chCode = ch.charCodeAt(0);
+      if (chCode >= 97 && chCode <= 122) {
         normalizedChars.push(ch);
         map.push(i);
       }
@@ -234,6 +250,19 @@ const normalizeWithMap = (text: string) => {
  * @param text Raw text to scan
  * @param options Scanner configuration
  */
+const shouldStopOnThreat = (
+  rule: InjectionRule,
+  options: ScanOptions,
+  start: number,
+  end: number,
+): boolean =>
+  Boolean(
+    options.stopOnFirstThreat &&
+      SEVERITY_MAP[rule.severity] <=
+        SEVERITY_MAP[options.minSeverity ?? "LOW"] &&
+      !options.ignoreChecker?.(start, end),
+  );
+
 export const scanInjectionPatterns = (
   text: string,
   options: ScanOptions = {},
@@ -274,12 +303,7 @@ export const scanInjectionPatterns = (
         referenceUrl: `https://promptshield.js.org/docs/detectors/injection-patterns#${rule.id}`,
       });
 
-      if (
-        options.stopOnFirstThreat &&
-        SEVERITY_MAP[rule.severity] <=
-          SEVERITY_MAP[options.minSeverity ?? "LOW"] &&
-        !options.ignoreChecker?.(start, end)
-      ) {
+      if (shouldStopOnThreat(rule, options, start, end)) {
         threats.push(...localThreats);
         return threats;
       }
@@ -381,12 +405,7 @@ export const scanInjectionPatterns = (
           referenceUrl: `https://promptshield.js.org/docs/detectors/injection-patterns#${rule.id}`,
         });
 
-        if (
-          options.stopOnFirstThreat &&
-          SEVERITY_MAP[rule.severity] <=
-            SEVERITY_MAP[options.minSeverity ?? "LOW"] &&
-          !options.ignoreChecker?.(start, end)
-        ) {
+        if (shouldStopOnThreat(rule, options, start, end)) {
           threats.push(...localThreats);
           return threats;
         }

@@ -16,6 +16,13 @@ import type {
  * This enables fast index → (line, column) mapping without repeatedly
  * scanning the entire string.
  */
+export const hasNonAscii = (text: string): boolean => {
+  for (let i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) > 127) return true;
+  }
+  return false;
+};
+
 export const getLineOffsets = (text: string): number[] => {
   const lineOffsets = [0];
 

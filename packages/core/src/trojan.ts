@@ -50,10 +50,14 @@ const BIDI_CHARS: Record<string, "PUSH" | "POP" | "MARK"> = {
  * PST001 — Matched BIDI override sequence
  * PST002 — Unterminated BIDI override sequence
  */
+const BIDI_QUICK_CHECK = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/;
+
 export const scanTrojanSource = (
   text: string,
   options: ScanOptions = {},
 ): ThreatReportWithoutLocation[] => {
+  if (!BIDI_QUICK_CHECK.test(text)) return [];
+
   const threats: ThreatReportWithoutLocation[] = [];
 
   /**

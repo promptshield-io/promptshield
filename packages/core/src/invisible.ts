@@ -242,7 +242,9 @@ export const scanInvisibleChars = (
               "https://promptshield.js.org/docs/detectors/invisible-chars#PSU002",
             range: { start, end },
             offendingText: char,
-            readableLabel: `[${CHAR_LABELS[char]}]` || "[INVISIBLE]",
+            readableLabel: CHAR_LABELS[char]
+              ? `[${CHAR_LABELS[char]}]`
+              : "[INVISIBLE]",
             suggestion: "Remove invisible characters embedded within words.",
           };
 

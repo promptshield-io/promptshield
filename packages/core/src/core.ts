@@ -49,7 +49,12 @@ export const scan = (text: string, options: ScanOptions = {}): ScanResult => {
     const detectorThreats = detector(text, options);
     threats.push(...detectorThreats);
 
-    if (options.stopOnFirstThreat && detectorThreats.length > 0) {
+    if (
+      options.stopOnFirstThreat &&
+      detectorThreats.some(
+        (t) => !options.ignoreChecker?.(t.range.start, t.range.end),
+      )
+    ) {
       break;
     }
   }

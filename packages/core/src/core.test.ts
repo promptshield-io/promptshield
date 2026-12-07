@@ -277,6 +277,18 @@ describe("PromptShield Core Engine", () => {
       expect(resultStop.threats).toHaveLength(1);
     });
 
+    it("should continue to subsequent detectors when stopOnFirstThreat only hits ignored threats", () => {
+      // Invisible char at index 0 is ignored, Homoglyph at index 2 should still be detected
+      const input = "\u200B \u0430dmin";
+      const result = scan(input, {
+        stopOnFirstThreat: true,
+        ignoreChecker: (start, end) => start === 0 && end === 1,
+      });
+
+      const categories = result.threats.map((t) => t.category);
+      expect(categories).toContain(ThreatCategory.Homoglyph);
+    });
+
     it("should filter by minimum severity", () => {
       // Input has HIGH (ZWSP caused by boundary manipulation in "User\u200BName") and LOW (Markdown comment)
       const input = "User\u200BName <!-- hidden -->";

@@ -1,4 +1,4 @@
-import { ThreatCategory, type ThreatReport } from "@promptshield/core";
+﻿import { ThreatCategory, type ThreatReport } from "@promptshield/core";
 import { describe, expect, it } from "vitest";
 import { applyFixes } from "./fix";
 
@@ -162,6 +162,18 @@ describe("applyFixes", () => {
       expect(result.text).toBe("Hello Unknown");
       expect(result.fixed).toHaveLength(1); // ZWSP fixed
       expect(result.skipped).toHaveLength(1); // Injection skipped
+    });
+
+    it("should skip overlapping fixable threats without corrupting text", () => {
+      const text = "hello\u200Bworld!";
+      const t1 = createThreat(ThreatCategory.Invisible, "\u200B", 5);
+      const t2 = createThreat(ThreatCategory.Invisible, "\u200B", 5);
+
+      const result = applyFixes(text, [t1, t2]);
+
+      expect(result.text).toBe("helloworld!");
+      expect(result.fixed).toHaveLength(1);
+      expect(result.skipped).toHaveLength(1);
     });
   });
 });

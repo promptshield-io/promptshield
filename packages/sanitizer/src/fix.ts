@@ -61,15 +61,18 @@ export const applyFixes = (
 ): FixResult => {
   if (!threats.length) return { text, fixed: [], skipped: [] };
 
-  // Sort descending to avoid index shifting
+  // Sort descending by start (and descending by end for ties) to avoid index shifting
   const sorted = [...threats].sort(
-    (a, b) => b.range.start.index - a.range.start.index,
+    (a, b) =>
+      b.range.start.index - a.range.start.index ||
+      b.range.end.index - a.range.end.index,
   );
 
   const fixed: ThreatReport[] = [];
   const skipped: ThreatReport[] = [];
 
   let output = text;
+  let lastAppliedStart = Number.POSITIVE_INFINITY;
 
   for (const threat of sorted) {
     const start = threat.range.start.index;
@@ -78,10 +81,16 @@ export const applyFixes = (
 
     if (start < 0 || !offending) continue;
 
+    if (end > lastAppliedStart) {
+      skipped.push(threat);
+      continue;
+    }
+
     switch (threat.category) {
       case ThreatCategory.Invisible:
       case ThreatCategory.Trojan:
         output = output.slice(0, start) + output.slice(end);
+        lastAppliedStart = start;
         fixed.push(threat);
         break;
 
@@ -92,6 +101,7 @@ export const applyFixes = (
         ) {
           // Both can be safely stripped
           output = output.slice(0, start) + output.slice(end);
+          lastAppliedStart = start;
           fixed.push(threat);
         } else if (threat.readableLabel?.startsWith("[Hidden HTML]")) {
           // Strip the wrappers, keep content
@@ -101,6 +111,7 @@ export const applyFixes = (
               .replace(/<(details|template)\b[^>]{0,2000}>/gi, "")
               .replace(/<\/(details|template)>/gi, "") +
             output.slice(end);
+          lastAppliedStart = start;
           fixed.push(threat);
         } else if (
           threat.readableLabel?.startsWith("[Base64]: ") ||
@@ -112,6 +123,7 @@ export const applyFixes = (
             output.slice(0, start) +
             (threat.decodedPayload ?? "") +
             output.slice(end);
+          lastAppliedStart = start;
           fixed.push(threat);
         } else {
           skipped.push(threat);
@@ -127,7 +139,7 @@ export const applyFixes = (
           output.slice(0, start) +
           offending.normalize("NFKC") +
           output.slice(end);
-
+        lastAppliedStart = start;
         fixed.push(threat);
         break;
 

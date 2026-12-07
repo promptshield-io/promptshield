@@ -334,47 +334,71 @@ export const runPromptShield = async (
   const logger = createLogger({ level: config.logLevel });
   const root = process.cwd();
 
+  const concurrency = Math.max(1, os.cpus().length - 1);
+
   if (config.check) {
     const files = await resolveFiles(config.patterns, root);
-    for (const file of files) {
-      if (await isBinary(file)) {
-        logger.debug(`Skipping binary file: ${relative(root, file)}`);
-        continue;
+    let nextIndex = 0;
+    let threatFile: string | null = null;
+
+    const worker = async () => {
+      while (!threatFile && nextIndex < files.length) {
+        const file = files[nextIndex++];
+        if (await isBinary(file)) {
+          logger.debug(`Skipping binary file: ${relative(root, file)}`);
+          continue;
+        }
+        const content = await readFile(file, "utf-8");
+        if (threatFile) return;
+
+        const scanOptions: ScanOptions = {
+          minSeverity: config.minSeverity,
+          stopOnFirstThreat: true,
+          ...(config.noInlineIgnore
+            ? {}
+            : { ignoreChecker: createIgnoreChecker(content) }),
+        };
+
+        const scanResult = scan(content, scanOptions);
+
+        const filteredResult: FilteredThreatsResult = filterThreats(
+          content,
+          scanResult.threats,
+          { noInlineIgnore: config.noInlineIgnore },
+        );
+
+        if (filteredResult.threats.length > 0 && !threatFile) {
+          threatFile = file;
+          return;
+        }
       }
-      const content = await readFile(file, "utf-8");
-      const scanOptions: ScanOptions = {
-        minSeverity: config.minSeverity,
-        stopOnFirstThreat: true,
-        ignoreChecker: createIgnoreChecker(content),
-      };
+    };
 
-      const scanResult = scan(content, scanOptions);
+    const workerCount = Math.min(concurrency, Math.max(1, files.length));
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
-      const filteredResult: FilteredThreatsResult = filterThreats(
-        content,
-        scanResult.threats,
-        { noInlineIgnore: config.noInlineIgnore },
-      );
-
-      if (filteredResult.threats.length > 0) {
-        logger.error(`Threat detected in ${relative(root, file)}`);
-        process.exitCode = 1;
-        return;
-      }
+    if (threatFile) {
+      logger.error(`Threat detected in ${relative(root, threatFile)}`);
+      process.exitCode = 1;
     }
+    return;
   }
 
   const isInteractive = process.stdout.isTTY;
 
   const updateProgress = (message: string) => {
+    if (config.json) return;
     if (isInteractive) {
-      process.stdout.write(`\r${message}`.padEnd(process.stdout.columns));
+      const cols = process.stdout.columns || 80;
+      const line =
+        message.length >= cols
+          ? message.slice(0, cols - 1)
+          : message.padEnd(cols);
+      process.stdout.write(`\r${line}`);
     } else {
       logger.info(message);
     }
   };
-
-  const concurrency = Math.max(1, os.cpus().length - 1);
 
   /* ---------------------------------------------------------------------- */
   /*                               SANITIZE                                 */
@@ -509,7 +533,7 @@ export const runPromptShield = async (
 
       unusedIgnores.forEach((rule) => {
         logger.warn(
-          `${path}: Unused ignore directive at line ${rule.definedAt}`,
+          `${path}: Unused ignore directive at line ${rule.definedAt.start.line + 1}`,
         );
       });
 

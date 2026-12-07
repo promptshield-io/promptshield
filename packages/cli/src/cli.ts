@@ -97,7 +97,11 @@ export const parseArgs = (args: string[]): Partial<CliOptions> => {
       case "--init":
       case "-i":
         options.init = true;
-        if (args[i + 1] && !args[i + 1].startsWith("--")) {
+        if (
+          args[i + 1] &&
+          !args[i + 1].startsWith("-") &&
+          !["scan", "fix", "sanitize"].includes(args[i + 1])
+        ) {
           options.config = args[++i];
         }
         break;

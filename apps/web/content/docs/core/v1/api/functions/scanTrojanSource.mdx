@@ -1,28 +1,14 @@
-[**@promptshield/core**](../index.md)
+[**@promptshield/core**](../index.mdx)
 
 ***
 
-[@promptshield/core](../index.md) / scanTrojanSource
+[@promptshield/core](../index.mdx) / scanTrojanSource
 
 # Function: scanTrojanSource()
 
-> **scanTrojanSource**(`text`, `options?`): [`ThreatReportWithoutLocation`](../interfaces/ThreatReportWithoutLocation.md)[]
+> **scanTrojanSource**(`text`, `options?`): [`ThreatReportWithoutLocation`](../interfaces/ThreatReportWithoutLocation.mdx)[]
 
-Defined in: [trojan.ts:53](https://github.com/promptshield-io/promptshield/blob/main/packages/core/src/trojan.ts#L53)
-
-Trojan Source detector.
-
-Detects unsafe usage of Unicode Bidirectional (BIDI) control characters
-that can cause the *visual order* of text to differ from its *logical order*.
-
-These attacks allow malicious code or instructions to appear benign to
-reviewers while executing differently when interpreted by compilers,
-interpreters, or LLMs.
-
-Detection rules:
-
-PST001 — Matched BIDI override sequence
-PST002 — Unterminated BIDI override sequence
+Defined in: [trojan.ts:55](https://github.com/promptshield-io/promptshield/blob/main/packages/core/src/trojan.ts#L55)
 
 ## Parameters
 
@@ -32,8 +18,8 @@ PST002 — Unterminated BIDI override sequence
 
 ### options?
 
-[`ScanOptions`](../interfaces/ScanOptions.md) = `{}`
+[`ScanOptions`](../interfaces/ScanOptions.mdx) = `{}`
 
 ## Returns
 
-[`ThreatReportWithoutLocation`](../interfaces/ThreatReportWithoutLocation.md)[]
+[`ThreatReportWithoutLocation`](../interfaces/ThreatReportWithoutLocation.mdx)[]

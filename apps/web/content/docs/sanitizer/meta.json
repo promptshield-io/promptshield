@@ -1,8 +1,9 @@
 {
   "title": "@promptshield/sanitizer",
   "description": "Deterministic threat stripper",
-  "lastModified": "2026-03-09T14:54:55.071Z",
-  "version": "1.0.0",
+  "tagLine": "PromptShield sanitizer that applies safe, deterministic fixes to text based on detected prompt-injection threats such as invisible characters, markdown smuggling, and BOM artifacts.",
+  "lastModified": "2026-12-07T08:20:44.037Z",
+  "version": "1.0.1",
   "root": true,
   "icon": "Shield",
   "pages": [

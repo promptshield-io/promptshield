@@ -1,8 +1,8 @@
-[**@promptshield/workspace**](../index.md)
+[**@promptshield/workspace**](../index.mdx)
 
 ***
 
-[@promptshield/workspace](../index.md) / createLimiter
+[@promptshield/workspace](../index.mdx) / createLimiter
 
 # Function: createLimiter()
 
@@ -25,26 +25,10 @@ dependencies while remaining predictable and fully auditable.
 
 `number`
 
-Maximum number of concurrent tasks. Must be >= 1.
+Maximum number of concurrent tasks. Must be \>= 1.
 
 ## Returns
 
 A limiter function that wraps async work.
 
-> \<`T`\>(`task`): `Promise`\<`T`\>
-
-### Type Parameters
-
-#### T
-
-`T`
-
-### Parameters
-
-#### task
-
-() => `Promise`\<`T`\>
-
-### Returns
-
-`Promise`\<`T`\>
+\<`T`\>(`task`) => `Promise`\<`T`\>

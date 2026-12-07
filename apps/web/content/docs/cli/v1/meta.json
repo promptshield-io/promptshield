@@ -1,4 +1,10 @@
 {
   "title": "PromptShield CLI",
-  "pages": ["overview", "commands", "configuration", "api"]
+  "description": "Production-grade CLI for auditing AI prompts. Detects invisible characters, homoglyph attacks, and adversarial Unicode poisoning in your development workflow.",
+  "pages": [
+    "overview",
+    "commands",
+    "configuration",
+    "api"
+  ]
 }

@@ -1,8 +1,9 @@
 {
   "title": "@promptshield/cli",
   "description": "CI/CD tool for prompt security",
-  "lastModified": "2026-03-09T14:54:39.086Z",
-  "version": "1.0.0",
+  "tagLine": "Production-grade CLI for auditing AI prompts. Detects invisible characters, homoglyph attacks, and adversarial Unicode poisoning in your development workflow.",
+  "lastModified": "2026-12-07T08:20:38.593Z",
+  "version": "1.2.1",
   "root": true,
   "icon": "Shield",
   "pages": [

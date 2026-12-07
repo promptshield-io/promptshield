@@ -1,27 +1,14 @@
-[**@promptshield/workspace**](../index.md)
+[**@promptshield/workspace**](../index.mdx)
 
 ***
 
-[@promptshield/workspace](../index.md) / generateWorkspaceReport
+[@promptshield/workspace](../index.mdx) / generateWorkspaceReport
 
 # Function: generateWorkspaceReport()
 
-> **generateWorkspaceReport**(`rootPath`, `allThreats`, `threatsFound`, `reportFileName?`): `Promise`\<`void`\>
+> **generateWorkspaceReport**(`rootPath`, `allThreats`, `threatsFound`, `reportFileName?`, `baseUrl?`): `Promise`\<`void`\>
 
-Defined in: [workspace.ts:596](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L596)
-
-Generate a Markdown workspace scan report.
-
-The report is written to:
-`<workspaceRoot>/<PROMPTSHIELD_ARTIFACTS_DIR>/workspace-report.md`
-
-The file includes:
-- Timestamp
-- Total threat count
-- Affected file count
-- Grouped threats by file and line number
-
-Existing reports are overwritten.
+Defined in: [workspace.ts:615](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L615)
 
 ## Parameters
 
@@ -40,6 +27,10 @@ Existing reports are overwritten.
 ### reportFileName?
 
 `string` = `PROMPTSHIELD_REPORT_FILE`
+
+### baseUrl?
+
+`string`
 
 ## Returns
 

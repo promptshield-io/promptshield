@@ -1,12 +1,12 @@
-[**@promptshield/cli**](../index.md)
+[**@promptshield/cli**](../index.mdx)
 
 ***
 
-[@promptshield/cli](../index.md) / PromptshieldCliOptions
+[@promptshield/cli](../index.mdx) / PromptshieldCliOptions
 
 # Interface: PromptshieldCliOptions
 
-Defined in: [main.ts:85](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L85)
+Defined in: [main.ts:81](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L81)
 
 CLI options for the PromptShield command-line interface.
 
@@ -20,11 +20,30 @@ Notes:
 
 ## Properties
 
+### baseUrl?
+
+> `optional` **baseUrl?**: `string`
+
+Defined in: [main.ts:240](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L240)
+
+Base URL for absolute file links in the generated report.
+
+When set, relative file paths in the report are prefixed with this URL.
+Intended for CI/PR comment contexts where relative paths are not resolvable.
+
+#### Example
+
+```ts
+`https://github.com/owner/repo/blob/abc1234`
+```
+
+***
+
 ### cacheMode?
 
-> `optional` **cacheMode**: `CacheMode` \| `"none"`
+> `optional` **cacheMode?**: `CacheMode` \| `"none"`
 
-Defined in: [main.ts:216](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L216)
+Defined in: [main.ts:212](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L212)
 
 Cache storage strategy.
 
@@ -51,9 +70,9 @@ after cache retrieval.
 
 ### check?
 
-> `optional` **check**: `boolean`
+> `optional` **check?**: `boolean`
 
-Defined in: [main.ts:185](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L185)
+Defined in: [main.ts:181](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L181)
 
 CI enforcement mode.
 
@@ -73,9 +92,9 @@ false
 
 ### command?
 
-> `optional` **command**: `"scan"` \| `"fix"` \| `"sanitize"`
+> `optional` **command?**: `"scan"` \| `"fix"` \| `"sanitize"`
 
-Defined in: [main.ts:107](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L107)
+Defined in: [main.ts:103](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L103)
 
 CLI command to execute.
 
@@ -93,9 +112,9 @@ CLI command to execute.
 
 ### forceFullScan?
 
-> `optional` **forceFullScan**: `boolean`
+> `optional` **forceFullScan?**: `boolean`
 
-Defined in: [main.ts:225](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L225)
+Defined in: [main.ts:221](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L221)
 
 Forces a full rescan of all files and refreshes cache entries.
 
@@ -111,9 +130,9 @@ false
 
 ### json?
 
-> `optional` **json**: `boolean`
+> `optional` **json?**: `boolean`
 
-Defined in: [main.ts:146](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L146)
+Defined in: [main.ts:142](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L142)
 
 Emit structured JSON output instead of human-readable logs.
 
@@ -136,9 +155,9 @@ false
 
 ### logLevel?
 
-> `optional` **logLevel**: `LogLevel`
+> `optional` **logLevel?**: `LogLevel`
 
-Defined in: [main.ts:96](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L96)
+Defined in: [main.ts:92](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L92)
 
 Logging verbosity level.
 
@@ -157,9 +176,9 @@ When `json` is enabled, log output is suppressed regardless of this value.
 
 ### minSeverity?
 
-> `optional` **minSeverity**: `Severity`
+> `optional` **minSeverity?**: `Severity`
 
-Defined in: [main.ts:120](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L120)
+Defined in: [main.ts:116](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L116)
 
 Minimum severity threshold to report.
 
@@ -179,9 +198,9 @@ severity internally to preserve correctness.
 
 ### noInlineIgnore?
 
-> `optional` **noInlineIgnore**: `boolean`
+> `optional` **noInlineIgnore?**: `boolean`
 
-Defined in: [main.ts:196](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L196)
+Defined in: [main.ts:192](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L192)
 
 Disable inline ignore directives (e.g., `// promptshield-ignore`).
 
@@ -199,9 +218,9 @@ true if CI environment is detected
 
 ### patterns?
 
-> `optional` **patterns**: `string`[]
+> `optional` **patterns?**: `string`[]
 
-Defined in: [main.ts:130](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L130)
+Defined in: [main.ts:126](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L126)
 
 Glob patterns specifying files to process.
 
@@ -214,11 +233,13 @@ If omitted, the CLI may fallback to a default pattern set
 
 ### report?
 
-> `optional` **report**: `boolean`
+> `optional` **report?**: `boolean`
 
-Defined in: [main.ts:232](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L232)
+Defined in: [main.ts:230](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L230)
 
-Generate a detailed Markdown workspace report describing found threats.
+Generate a workspace report describing found threats.
+
+Writes a Markdown report. When combined with `--json`, also writes a JSON report.
 
 #### Default
 
@@ -228,11 +249,31 @@ false
 
 ***
 
+### reportFileName?
+
+> `optional` **reportFileName?**: `string`
+
+Defined in: [main.ts:251](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L251)
+
+Custom report filename stem (without extension).
+
+Applies to both the Markdown and JSON report files.
+The file is always written inside `PROMPTSHIELD_ARTIFACTS_DIR` to
+prevent the report itself from being scanned as a threat source.
+
+#### Default
+
+```ts
+"workspace-report"
+```
+
+***
+
 ### strict?
 
-> `optional` **strict**: `boolean`
+> `optional` **strict?**: `boolean`
 
-Defined in: [main.ts:159](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L159)
+Defined in: [main.ts:155](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L155)
 
 Enable strict sanitization mode.
 
@@ -252,9 +293,9 @@ false
 
 ### write?
 
-> `optional` **write**: `boolean`
+> `optional` **write?**: `boolean`
 
-Defined in: [main.ts:172](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L172)
+Defined in: [main.ts:168](https://github.com/promptshield-io/promptshield/blob/main/packages/cli/src/main.ts#L168)
 
 Persist modifications to disk.
 

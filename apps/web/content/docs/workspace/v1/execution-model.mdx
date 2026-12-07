@@ -43,8 +43,8 @@ This protects the host environment, especially inside IDE constraints where lang
 
 ---
 
-## Binary File Skipping
+## Binary & Directory Skipping
 
-PromptShield aggressively skips non-text files to save cycles. The workspace engine reads the first few bytes of a resolved file to detect null bytes or non-printable blocks. 
+PromptShield aggressively skips non-text files and heavy dependency directories to save cycles. File discovery automatically prunes `node_modules`, `.git`, and `.promptshield` during both ignore-file resolution and globbing. For each resolved file, the workspace engine reads the first few bytes to detect null bytes or non-printable blocks. 
 
 If a binary is detected, it is immediately yielded as a clean scan with an empty result without ever passing to the regex engines.

@@ -1,12 +1,12 @@
-[**@promptshield/workspace**](../index.md)
+[**@promptshield/workspace**](../index.mdx)
 
 ***
 
-[@promptshield/workspace](../index.md) / CacheManagerOptions
+[@promptshield/workspace](../index.mdx) / CacheManagerOptions
 
 # Interface: CacheManagerOptions
 
-Defined in: [cache.ts:155](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L155)
+Defined in: [cache.ts:161](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L161)
 
 Configuration options for initializing CacheManager.
 
@@ -16,7 +16,7 @@ Configuration options for initializing CacheManager.
 
 > **artifactsDir**: `string`
 
-Defined in: [cache.ts:157](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L157)
+Defined in: [cache.ts:163](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L163)
 
 Directory (relative to workspace root)
                         used to persist cache artifacts.
@@ -25,9 +25,9 @@ Directory (relative to workspace root)
 
 ### debug?
 
-> `optional` **debug**: (`msg`) => `void` \| `null`
+> `optional` **debug?**: ((`msg`) => `void`) \| `null`
 
-Defined in: [cache.ts:160](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L160)
+Defined in: [cache.ts:166](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L166)
 
 Optional debug logger hook.
 
@@ -41,7 +41,7 @@ The cache manager assumes:
 
 > **fileCount**: `number`
 
-Defined in: [cache.ts:159](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L159)
+Defined in: [cache.ts:165](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L165)
 
 Current repository file count (used for auto mode).
 
@@ -49,9 +49,9 @@ Current repository file count (used for auto mode).
 
 ### mode
 
-> **mode**: [`CacheMode`](../type-aliases/CacheMode.md)
+> **mode**: [`CacheMode`](../type-aliases/CacheMode.mdx)
 
-Defined in: [cache.ts:158](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L158)
+Defined in: [cache.ts:164](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L164)
 
 Cache storage strategy.
 
@@ -61,6 +61,6 @@ Cache storage strategy.
 
 > **workspaceRoot**: `string`
 
-Defined in: [cache.ts:156](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L156)
+Defined in: [cache.ts:162](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L162)
 
 Absolute root of the project workspace.

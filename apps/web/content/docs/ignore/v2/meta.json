@@ -1,4 +1,9 @@
 {
   "title": "PromptShield Ignore",
-  "pages": ["overview", "ignore-directives", "api"]
+  "description": "Ignore directive parser and threat filtering utilities for PromptShield. Provides file-level and line-level suppression logic for CLI and IDE integrations.",
+  "pages": [
+    "overview",
+    "ignore-directives",
+    "api"
+  ]
 }

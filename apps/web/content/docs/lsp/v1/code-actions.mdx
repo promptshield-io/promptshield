@@ -7,6 +7,8 @@ description: Understanding Quick Fixes and AI intent in the Editor.
 
 The `@promptshield/lsp` server provides immediate, contextual solutions for detected threats via LSP Code Actions (often surfaced as the "Lightbulb" or "Quick Fix" menu in IDEs).
 
+To keep cursor movement responsive, `onCodeAction` reuses a per-document scan cache keyed by `(uri, version)` populated during validation (and respects `maxFileSize`), avoiding redundant full-document re-scans on every selection change.
+
 ---
 
 ## Standard Fixes

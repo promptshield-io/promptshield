@@ -1,8 +1,9 @@
 {
   "title": "@promptshield/ignore",
   "description": "Hierarchical ignore rules engine",
-  "lastModified": "2026-03-09T14:54:47.222Z",
-  "version": "2.0.0",
+  "tagLine": "Ignore directive parser and threat filtering utilities for PromptShield. Provides file-level and line-level suppression logic for CLI and IDE integrations.",
+  "lastModified": "2026-12-07T08:20:41.362Z",
+  "version": "2.0.1",
   "root": true,
   "icon": "Shield",
   "pages": [

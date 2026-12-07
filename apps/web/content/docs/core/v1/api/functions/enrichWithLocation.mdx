@@ -1,14 +1,14 @@
-[**@promptshield/core**](../index.md)
+[**@promptshield/core**](../index.mdx)
 
 ***
 
-[@promptshield/core](../index.md) / enrichWithLocation
+[@promptshield/core](../index.mdx) / enrichWithLocation
 
 # Function: enrichWithLocation()
 
-> **enrichWithLocation**(`threats`, `text`, `context?`): [`ThreatReport`](../interfaces/ThreatReport.md)[]
+> **enrichWithLocation**(`threats`, `text`, `context?`): [`ThreatReport`](../interfaces/ThreatReport.mdx)[]
 
-Defined in: [utils.ts:128](https://github.com/promptshield-io/promptshield/blob/main/packages/core/src/utils.ts#L128)
+Defined in: [utils.ts:135](https://github.com/promptshield-io/promptshield/blob/main/packages/core/src/utils.ts#L135)
 
 Enriches ThreatReports with human-readable line/column locations.
 
@@ -37,7 +37,7 @@ during detection or performing repeated scans of the input text.
 
 ### threats
 
-[`ThreatReportWithoutLocation`](../interfaces/ThreatReportWithoutLocation.md)[]
+[`ThreatReportWithoutLocation`](../interfaces/ThreatReportWithoutLocation.mdx)[]
 
 List of ThreatReports produced by `scan()`. These must contain
 offset-based ranges (`range.start`, `range.end`).
@@ -50,7 +50,7 @@ The original scanned text used to generate the threats.
 
 ### context?
 
-`Omit`\<[`ScanContext`](../interfaces/ScanContext.md), `"lineOffsets"`\> = `{}`
+`Omit`\<[`ScanContext`](../interfaces/ScanContext.mdx), `"lineOffsets"`\> = `{}`
 
 Optional scan context for offset translation. Supports:
 - `baseLine`
@@ -61,7 +61,7 @@ document (e.g., editor buffers, LSP fragments).
 
 ## Returns
 
-[`ThreatReport`](../interfaces/ThreatReport.md)[]
+[`ThreatReport`](../interfaces/ThreatReport.mdx)[]
 
 A new array of ThreatReports where each threat includes
 `loc.start` and `loc.end` describing the resolved line/column

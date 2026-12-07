@@ -1,8 +1,9 @@
 {
   "title": "@promptshield/workspace",
   "description": "Workspace scan/fix orchestrator",
-  "lastModified": "2026-03-09T14:55:03.201Z",
-  "version": "1.0.2",
+  "tagLine": "Helper functions for loading workspace files. Shared by CLI and LSP",
+  "lastModified": "2026-12-07T08:20:46.859Z",
+  "version": "1.1.1",
   "root": true,
   "icon": "Shield",
   "pages": [

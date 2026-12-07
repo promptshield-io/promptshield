@@ -1,12 +1,12 @@
-[**@promptshield/workspace**](../index.md)
+[**@promptshield/workspace**](../index.mdx)
 
 ***
 
-[@promptshield/workspace](../index.md) / CacheEntry
+[@promptshield/workspace](../index.mdx) / CacheEntry
 
 # Interface: CacheEntry
 
-Defined in: [cache.ts:99](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L99)
+Defined in: [cache.ts:105](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L105)
 
 Persistent cache entry representing scan results for a single file.
 
@@ -35,7 +35,7 @@ Forward Compatibility:
 
 > **mtime**: `number`
 
-Defined in: [cache.ts:119](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L119)
+Defined in: [cache.ts:125](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L125)
 
 File modification timestamp (mtimeMs).
 
@@ -43,9 +43,9 @@ File modification timestamp (mtimeMs).
 
 ### relPath?
 
-> `optional` **relPath**: `string`
+> `optional` **relPath?**: `string`
 
-Defined in: [cache.ts:116](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L116)
+Defined in: [cache.ts:122](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L122)
 
 File path relative to workspace root.
 
@@ -60,7 +60,7 @@ Required in split mode to:
 
 > **results**: `FilteredThreatsResult`
 
-Defined in: [cache.ts:125](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L125)
+Defined in: [cache.ts:131](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L131)
 
 Ignore-filtered scan results (minSeverity: "LOW").
 
@@ -70,7 +70,7 @@ Ignore-filtered scan results (minSeverity: "LOW").
 
 > **size**: `number`
 
-Defined in: [cache.ts:122](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L122)
+Defined in: [cache.ts:128](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L128)
 
 File size in bytes.
 
@@ -78,9 +78,9 @@ File size in bytes.
 
 ### version?
 
-> `optional` **version**: `number`
+> `optional` **version?**: `number`
 
-Defined in: [cache.ts:106](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L106)
+Defined in: [cache.ts:112](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L112)
 
 Schema version of this entry.
 

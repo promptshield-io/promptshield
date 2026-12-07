@@ -1,4 +1,6 @@
 {
+  "title": "Version 1.0.1",
+  "description": "The heart of the PromptShield ecosystem. A zero-dependency, isomorphic TypeScript engine for detecting invisible characters, BIDI overrides, and homoglyph attacks in AI prompts.",
   "pages": [
     "overview",
     "threat-model",

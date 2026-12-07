@@ -1,12 +1,12 @@
-[**@promptshield/workspace**](../index.md)
+[**@promptshield/workspace**](../index.mdx)
 
 ***
 
-[@promptshield/workspace](../index.md) / CacheManager
+[@promptshield/workspace](../index.mdx) / CacheManager
 
 # Class: CacheManager
 
-Defined in: [cache.ts:191](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L191)
+Defined in: [cache.ts:197](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L197)
 
 Persistent workspace-level scan cache.
 
@@ -26,7 +26,7 @@ Non-goals:
 
 > **new CacheManager**(`options`): `CacheManager`
 
-Defined in: [cache.ts:238](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L238)
+Defined in: [cache.ts:246](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L246)
 
 Creates a new CacheManager instance.
 
@@ -60,7 +60,7 @@ Note:
 
 ##### options
 
-[`CacheManagerOptions`](../interfaces/CacheManagerOptions.md)
+[`CacheManagerOptions`](../interfaces/CacheManagerOptions.mdx)
 
 #### Returns
 
@@ -72,7 +72,22 @@ Note:
 
 > **clear**(): `Promise`\<`void`\>
 
-Defined in: [cache.ts:419](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L419)
+Defined in: [cache.ts:459](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L459)
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
+### flush()
+
+> **flush**(): `Promise`\<`void`\>
+
+Defined in: [cache.ts:436](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L436)
+
+Flushes pending single-mode cache updates to disk.
+Serialized via `writeQueue` to avoid lock contention within the same process.
 
 #### Returns
 
@@ -84,7 +99,7 @@ Defined in: [cache.ts:419](https://github.com/promptshield-io/promptshield/blob/
 
 > **get**(`relPath`): `Promise`\<`FilteredThreatsResult` \| `null`\>
 
-Defined in: [cache.ts:354](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L354)
+Defined in: [cache.ts:372](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L372)
 
 #### Parameters
 
@@ -102,7 +117,7 @@ Defined in: [cache.ts:354](https://github.com/promptshield-io/promptshield/blob/
 
 > **mergeSplitToSingle**(): `Promise`\<`void`\>
 
-Defined in: [cache.ts:522](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L522)
+Defined in: [cache.ts:563](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L563)
 
 Merges all split-mode cache entries into a single `cache.json`.
 
@@ -142,9 +157,9 @@ Non-Goals:
 
 ### set()
 
-> **set**(`relPath`, `results`, `fileCount?`): `Promise`\<`void`\>
+> **set**(`relPath`, `results`, `fileCount?`, `deferWrite?`): `Promise`\<`void`\>
 
-Defined in: [cache.ts:376](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L376)
+Defined in: [cache.ts:394](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L394)
 
 #### Parameters
 
@@ -160,6 +175,10 @@ Defined in: [cache.ts:376](https://github.com/promptshield-io/promptshield/blob/
 
 `number`
 
+##### deferWrite?
+
+`boolean` = `false`
+
 #### Returns
 
 `Promise`\<`void`\>
@@ -170,7 +189,7 @@ Defined in: [cache.ts:376](https://github.com/promptshield-io/promptshield/blob/
 
 > **shouldRecommendModeSwitch**(`fileCount?`, `acceptableDeviation?`, `cacheSplitThreshold?`): `false` \| `"single"` \| `"split"`
 
-Defined in: [cache.ts:472](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L472)
+Defined in: [cache.ts:513](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L513)
 
 Determines whether the current cache strategy should be reconsidered
 based on repository size drift.
@@ -217,7 +236,7 @@ Notes:
 
 > **splitSingleToSplit**(): `Promise`\<`void`\>
 
-Defined in: [cache.ts:590](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L590)
+Defined in: [cache.ts:631](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/cache.ts#L631)
 
 Splits a single `cache.json` into per-file hashed cache entries.
 

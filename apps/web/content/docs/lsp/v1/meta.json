@@ -1,4 +1,10 @@
 {
   "title": "PromptShield LSP",
-  "pages": ["overview", "workspace-scanning", "code-actions", "api"]
+  "description": "Language Server for PromptShield",
+  "pages": [
+    "overview",
+    "workspace-scanning",
+    "code-actions",
+    "api"
+  ]
 }

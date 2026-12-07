@@ -1,7 +1,8 @@
 {
   "title": "@promptshield/tiptap",
   "description": "Real-time Tiptap editor security.",
-  "lastModified": "2026-03-09T14:54:59.088Z",
+  "tagLine": "Official Tiptap extension for PromptShield - Protect your editor from Prompt Injection and Trojan Source attacks in real-time.",
+  "lastModified": "2026-12-07T08:20:45.442Z",
   "version": "0.0.2",
   "root": true,
   "icon": "Shield",

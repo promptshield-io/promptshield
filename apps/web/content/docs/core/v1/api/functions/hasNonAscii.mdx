@@ -1,0 +1,32 @@
+[**@promptshield/core**](../index.mdx)
+
+***
+
+[@promptshield/core](../index.mdx) / hasNonAscii
+
+# Function: hasNonAscii()
+
+> **hasNonAscii**(`text`): `boolean`
+
+Defined in: [utils.ts:19](https://github.com/promptshield-io/promptshield/blob/main/packages/core/src/utils.ts#L19)
+
+Computes line start offsets for a string.
+
+Each entry represents the character index where a new line begins.
+The first entry is always `0`.
+
+Example:
+"a\nb\nc" → [0, 2, 4]
+
+This enables fast index → (line, column) mapping without repeatedly
+scanning the entire string.
+
+## Parameters
+
+### text
+
+`string`
+
+## Returns
+
+`boolean`

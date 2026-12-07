@@ -1,12 +1,12 @@
-[**@promptshield/workspace**](../index.md)
+[**@promptshield/workspace**](../index.mdx)
 
 ***
 
-[@promptshield/workspace](../index.md) / WorkspaceScanConfig
+[@promptshield/workspace](../index.mdx) / WorkspaceScanConfig
 
 # Interface: WorkspaceScanConfig
 
-Defined in: [workspace.ts:35](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L35)
+Defined in: [workspace.ts:34](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L34)
 
 Configuration for workspace scan orchestration.
 
@@ -14,9 +14,9 @@ Configuration for workspace scan orchestration.
 
 ### cacheMode?
 
-> `optional` **cacheMode**: [`CacheMode`](../type-aliases/CacheMode.md) \| `"none"`
+> `optional` **cacheMode?**: [`CacheMode`](../type-aliases/CacheMode.mdx) \| `"none"`
 
-Defined in: [workspace.ts:88](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L88)
+Defined in: [workspace.ts:87](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L87)
 
 Cache storage strategy.
 
@@ -43,9 +43,9 @@ after cache retrieval.
 
 ### concurrency?
 
-> `optional` **concurrency**: `number`
+> `optional` **concurrency?**: `number`
 
-Defined in: [workspace.ts:68](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L68)
+Defined in: [workspace.ts:67](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L67)
 
 Maximum number of files processed concurrently.
 
@@ -59,9 +59,9 @@ Maximum number of files processed concurrently.
 
 ### debug?
 
-> `optional` **debug**: (`msg`) => `void` \| `null`
+> `optional` **debug?**: ((`msg`) => `void`) \| `null`
 
-Defined in: [workspace.ts:102](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L102)
+Defined in: [workspace.ts:101](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L101)
 
 Optional debug logger hook.
 
@@ -69,9 +69,9 @@ Optional debug logger hook.
 
 ### forceFullScan?
 
-> `optional` **forceFullScan**: `boolean`
+> `optional` **forceFullScan?**: `boolean`
 
-Defined in: [workspace.ts:97](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L97)
+Defined in: [workspace.ts:96](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L96)
 
 Forces a full rescan of all files and refreshes cache entries.
 
@@ -87,9 +87,9 @@ false
 
 ### minSeverity?
 
-> `optional` **minSeverity**: `Severity`
+> `optional` **minSeverity?**: `Severity`
 
-Defined in: [workspace.ts:46](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L46)
+Defined in: [workspace.ts:45](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L45)
 
 Minimum severity threshold to report.
 
@@ -108,9 +108,9 @@ internally. This threshold is applied after cache retrieval.
 
 ### noInlineIgnore?
 
-> `optional` **noInlineIgnore**: `boolean`
+> `optional` **noInlineIgnore?**: `boolean`
 
-Defined in: [workspace.ts:61](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L61)
+Defined in: [workspace.ts:60](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L60)
 
 Disable inline `promptshield-ignore` directives.
 
@@ -132,9 +132,9 @@ false
 
 ### shouldApplyFixes?
 
-> `optional` **shouldApplyFixes**: `boolean`
+> `optional` **shouldApplyFixes?**: `boolean`
 
-Defined in: [workspace.ts:110](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L110)
+Defined in: [workspace.ts:109](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L109)
 
 Internal flag used by `scanAndFixWorkspace`.
 Consumers should prefer the dedicated fix API.
@@ -149,9 +149,9 @@ false
 
 ### write?
 
-> `optional` **write**: `boolean`
+> `optional` **write?**: `boolean`
 
-Defined in: [workspace.ts:117](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L117)
+Defined in: [workspace.ts:116](https://github.com/promptshield-io/promptshield/blob/main/packages/workspace/src/workspace.ts#L116)
 
 Write fixed files to disk. Only relevant when `shouldApplyFixes` is enabled.
 

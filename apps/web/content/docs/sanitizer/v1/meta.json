@@ -1,4 +1,9 @@
 {
   "title": "PromptShield Sanitizer",
-  "pages": ["overview", "sanitization-rules", "api"]
+  "description": "PromptShield sanitizer that applies safe, deterministic fixes to text based on detected prompt-injection threats such as invisible characters, markdown smuggling, and BOM artifacts.",
+  "pages": [
+    "overview",
+    "sanitization-rules",
+    "api"
+  ]
 }

@@ -1,4 +1,10 @@
 {
   "title": "PromptShield Workspace",
-  "pages": ["overview", "execution-model", "caching", "api"]
+  "description": "Helper functions for loading workspace files. Shared by CLI and LSP",
+  "pages": [
+    "overview",
+    "execution-model",
+    "caching",
+    "api"
+  ]
 }

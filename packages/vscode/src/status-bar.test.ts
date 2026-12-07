@@ -131,20 +131,28 @@ describe("PromptShieldStatusBar", () => {
   });
 
   it("should trigger workspace diagnostic update on event change", () => {
-    let mockLangDispCb: any;
-    vi.mocked(vscode.languages.onDidChangeDiagnostics).mockImplementation(
-      (cb) => {
-        mockLangDispCb = cb;
-        return { dispose: vi.fn() } as any;
-      },
-    );
+    vi.useFakeTimers();
+    try {
+      let mockLangDispCb: any;
+      vi.mocked(vscode.languages.onDidChangeDiagnostics).mockImplementation(
+        (cb) => {
+          mockLangDispCb = cb;
+          return { dispose: vi.fn() } as any;
+        },
+      );
 
-    const sb = new PromptShieldStatusBar(mockDecorationManager);
-    expect(mockLangDispCb).toBeDefined();
+      const sb = new PromptShieldStatusBar(mockDecorationManager);
+      expect(mockLangDispCb).toBeDefined();
 
-    const spyUpdate = vi.spyOn(sb as any, "updateWorkspaceCount");
-    mockLangDispCb({ uris: [] });
-    expect(spyUpdate).toHaveBeenCalled();
+      const spyUpdate = vi.spyOn(sb as any, "updateWorkspaceCount");
+      mockLangDispCb({ uris: [] });
+      expect(spyUpdate).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(150);
+      expect(spyUpdate).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("should correctly dispose of listeners and status bar items", () => {

@@ -53,13 +53,9 @@ export function activate(context: vscode.ExtensionContext) {
   const clientOptions: LanguageClientOptions = {
     documentSelector: [{ scheme: "file", pattern: "**/*" }],
     synchronize: {
-      fileEvents: [
-        ...IGNORE_FILES.map((file) =>
-          vscode.workspace.createFileSystemWatcher(`**/${file}`),
-        ),
-        // only watches file deletion
-        vscode.workspace.createFileSystemWatcher("**/*", true, true, false),
-      ],
+      fileEvents: IGNORE_FILES.map((file) =>
+        vscode.workspace.createFileSystemWatcher(`**/${file}`),
+      ),
     },
   };
 
@@ -69,11 +65,6 @@ export function activate(context: vscode.ExtensionContext) {
     serverOptions,
     clientOptions,
   );
-
-  // We don't await client.start() here because we want to lazily trigger the scan downstream
-  client
-    .start()
-    .catch((err) => console.error("LSP Client failed to start", err));
 
   const decorationManager = new DecorationManager();
   decorationManager.activate();
@@ -336,7 +327,7 @@ export function activate(context: vscode.ExtensionContext) {
       vscode.commands.executeCommand(CMD_SCAN_WORKSPACE, false);
     })
     .catch((err: unknown) => {
-      console.error("LSP client failed to start", err);
+      console.error("LSP Client failed to start", err);
     });
 }
 

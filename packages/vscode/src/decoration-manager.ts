@@ -192,6 +192,13 @@ export class DecorationManager implements vscode.Disposable {
   }
 
   private updateFromDiagnostics(uri: vscode.Uri) {
+    const hasVisibleEditor = vscode.window.visibleTextEditors.some(
+      (e) =>
+        e.document.uri.fsPath === uri.fsPath ||
+        e.document.uri.toString() === uri.toString(),
+    );
+    if (!hasVisibleEditor) return;
+
     const diagnostics = vscode.languages.getDiagnostics(uri);
     const promptShieldDiagnostics = diagnostics.filter(
       (d) => d.source === SOURCE,
@@ -211,10 +218,6 @@ export class DecorationManager implements vscode.Disposable {
     );
 
     for (const editor of editors) {
-      this._onThreatsChanged.fire({
-        count: diagnostics.length,
-      });
-
       const criticalDecorations: vscode.DecorationOptions[] = [];
       const highDecorations: vscode.DecorationOptions[] = [];
       const mediumDecorations: vscode.DecorationOptions[] = [];

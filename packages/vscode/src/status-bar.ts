@@ -11,6 +11,7 @@ export class PromptShieldStatusBar implements vscode.Disposable {
   private workspaceThreatCount = 0;
   private disposables: vscode.Disposable[] = [];
   private decorationManager: DecorationManager;
+  private workspaceCountTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(decorationManager: DecorationManager) {
     this.decorationManager = decorationManager;
@@ -30,10 +31,10 @@ export class PromptShieldStatusBar implements vscode.Disposable {
       }),
     );
 
-    // Listen for ANY diagnostic change to update workspace count
+    // Listen for ANY diagnostic change to update workspace count (debounced)
     this.disposables.push(
       vscode.languages.onDidChangeDiagnostics(() => {
-        this.updateWorkspaceCount();
+        this.scheduleWorkspaceCountUpdate();
       }),
     );
 
@@ -43,9 +44,23 @@ export class PromptShieldStatusBar implements vscode.Disposable {
   }
 
   public dispose() {
+    if (this.workspaceCountTimer) {
+      clearTimeout(this.workspaceCountTimer);
+      this.workspaceCountTimer = null;
+    }
     this.disposables.forEach((d) => {
       d.dispose();
     });
+  }
+
+  private scheduleWorkspaceCountUpdate() {
+    if (this.workspaceCountTimer) {
+      clearTimeout(this.workspaceCountTimer);
+    }
+    this.workspaceCountTimer = setTimeout(() => {
+      this.workspaceCountTimer = null;
+      this.updateWorkspaceCount();
+    }, 150);
   }
 
   private updateWorkspaceCount() {

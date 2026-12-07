@@ -4,7 +4,6 @@
 "@promptshield/workspace": patch
 "@promptshield/cli": patch
 "@promptshield/lsp": patch
-"promptshield": patch
 ---
 
 Improve scanning performance, IDE responsiveness, and fix correctness bugs across packages:

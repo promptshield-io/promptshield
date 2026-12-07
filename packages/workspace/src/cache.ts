@@ -211,6 +211,8 @@ export class CacheManager {
   };
 
   private loadPromise: Promise<void> | null = null;
+  private dirty = false;
+  private writeQueue: Promise<void> = Promise.resolve();
 
   /**
    * Creates a new CacheManager instance.
@@ -393,6 +395,7 @@ export class CacheManager {
     relPath: string,
     results: FilteredThreatsResult,
     fileCount?: number,
+    deferWrite = false,
   ): Promise<void> => {
     if (fileCount) this.fileCount = fileCount;
     try {
@@ -406,18 +409,12 @@ export class CacheManager {
       };
 
       if (this.mode === "single") {
-        if (!(await this.acquireLock())) return;
+        await this.loadSingle();
+        this.cache.entries[relPath] = entry;
+        this.dirty = true;
 
-        try {
-          await this.loadSingle();
-          this.cache.entries[relPath] = entry;
-          await ensureDir(this.rootDir);
-          await atomicWrite(
-            join(this.rootDir, CACHE_FILE),
-            JSON.stringify(this.cache),
-          );
-        } finally {
-          await this.releaseLock();
+        if (!deferWrite) {
+          await this.flush();
         }
         return;
       }
@@ -432,21 +429,45 @@ export class CacheManager {
     }
   };
 
+  /**
+   * Flushes pending single-mode cache updates to disk.
+   * Serialized via `writeQueue` to avoid lock contention within the same process.
+   */
+  flush = async (): Promise<void> => {
+    if (this.mode !== "single" || !this.dirty) return;
+
+    const run = async () => {
+      if (!this.dirty) return;
+      if (!(await this.acquireLock())) return;
+
+      try {
+        this.dirty = false;
+        await ensureDir(this.rootDir);
+        await atomicWrite(
+          join(this.rootDir, CACHE_FILE),
+          JSON.stringify(this.cache),
+        );
+      } finally {
+        await this.releaseLock();
+      }
+    };
+
+    this.writeQueue = this.writeQueue.then(run, run);
+    return this.writeQueue;
+  };
+
   clear = async (): Promise<void> => {
     await rm(this.cacheDir, { recursive: true, force: true });
     await rm(join(this.rootDir, CACHE_FILE), { force: true });
     await rm(join(this.rootDir, STATE_FILE), { force: true });
     // Clean up tmp files
-    fg(["**/*.tmp"], {
+    const tmpFiles = await fg(["**/*.tmp"], {
       cwd: this.rootDir,
       dot: true,
       onlyFiles: true,
       absolute: true,
-    }).then((files) => {
-      files.forEach((file) => {
-        rm(file, { force: true });
-      });
     });
+    await Promise.all(tmpFiles.map((file) => rm(file, { force: true })));
     // Recreate state.json
     await atomicWrite(
       join(this.rootDir, STATE_FILE),

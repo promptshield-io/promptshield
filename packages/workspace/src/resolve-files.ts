@@ -23,6 +23,12 @@ import { IGNORE_FILES, PROMPTSHIELD_ARTIFACTS_DIR } from "./constants";
  * @param root - Absolute workspace root.
  * @returns Configured Ignore matcher.
  */
+const DEFAULT_GLOB_IGNORE = [
+  "**/node_modules/**",
+  "**/.git/**",
+  `**/${PROMPTSHIELD_ARTIFACTS_DIR}/**`,
+];
+
 const loadIgnore = async (root: string): Promise<Ignore> => {
   const ig = ignore();
 
@@ -32,7 +38,8 @@ const loadIgnore = async (root: string): Promise<Ignore> => {
   /**
    * Discover ignore files recursively.
    *
-   * We intentionally load all supported ignore files across the tree.
+   * We intentionally load all supported ignore files across the tree,
+   * while pruning heavy/irrelevant directories like node_modules and .git.
    */
   const ignorePaths = await fg(
     IGNORE_FILES.map((name) => `**/${name}`),
@@ -41,6 +48,7 @@ const loadIgnore = async (root: string): Promise<Ignore> => {
       dot: true,
       onlyFiles: true,
       absolute: true,
+      ignore: DEFAULT_GLOB_IGNORE,
     },
   );
 
@@ -128,6 +136,7 @@ export const resolveFiles = async (
     dot: false,
     onlyFiles: true,
     absolute: true,
+    ignore: DEFAULT_GLOB_IGNORE,
   });
 
   return files.filter(

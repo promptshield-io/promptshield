@@ -173,7 +173,7 @@ export const atomicWrite = async (
   data: string,
 ): Promise<void> => {
   const dir = dirname(path);
-  ensureDir(dir);
+  await ensureDir(dir);
   const tmp = join(dir, `${randomUUID()}.tmp`);
 
   await writeFile(tmp, data, "utf-8");

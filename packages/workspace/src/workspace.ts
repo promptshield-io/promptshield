@@ -231,16 +231,23 @@ export const scanFile = async (
      * Cache persistence is best-effort and must never block
      * scan throughput or affect correctness.
      */
-    cache?.set(relPath, filtered, fileCount);
+    cache?.set(relPath, filtered, fileCount, true);
   } else {
     threats = [...filtered.threats, ...filtered.ignoredThreats].toSorted(
       (a, b) => a.range.start.index - b.range.start.index,
     );
   }
 
+  const isCleanFiltered =
+    filtered.threats.length === 0 &&
+    filtered.ignoredThreats.length === 0 &&
+    filtered.unusedIgnores.length === 0;
+
   const result: FileScanResult = noInlineIgnore
     ? { ...emptyResult, threats }
-    : structuredClone(filtered);
+    : isCleanFiltered
+      ? { ...emptyResult }
+      : structuredClone(filtered);
 
   // Apply presentation severity filtering.
   if (cache && minSeverity !== "LOW") {
@@ -371,9 +378,13 @@ export async function* runWorkspaceScan(
     }),
   );
 
-  for (const task of tasks) {
-    const event = await task;
-    if (event) yield event;
+  try {
+    for (const task of tasks) {
+      const event = await task;
+      if (event) yield event;
+    }
+  } finally {
+    await cache?.flush();
   }
 }
 

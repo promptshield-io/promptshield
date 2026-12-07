@@ -39,94 +39,43 @@ import type { LspConfig } from "./types";
  * - Supports forced full scan via `force`.
  * - Cancellation is honored via work-done progress token.
  */
-export const handleWorkspaceScan = async (
-  connection: Connection,
-  workspaceRoot: string,
-  options: LspConfig & { force?: boolean },
-): Promise<void> => {
-  if (!workspaceRoot) return;
+const publishedDiagnosticUris = new Set<string>();
 
-  const rootPath = fileURLToPath(workspaceRoot);
-  const { force = false, minSeverity, noInlineIgnore, cacheMode } = options;
-
-  let threatsFound = 0;
-  let scannedFiles = 0;
-
-  const progress = await connection.window.createWorkDoneProgress();
-
-  progress.begin(
-    "PromptShield: Scanning Workspace",
-    0,
-    "Initializing...",
-    true,
-  );
-
-  const allThreats: {
-    uri: string;
-    threats: ThreatReport[];
-  }[] = [];
-
-  for await (const event of scanWorkspace([], rootPath, {
-    forceFullScan: force,
-    minSeverity,
-    noInlineIgnore,
-    cacheMode,
-  })) {
-    if (progress.token.isCancellationRequested) break;
-
-    scannedFiles++;
-    progress.report(event.progress, `Scanning ${event.name}`);
-
-    const filePath = path.join(rootPath, event.path);
-    const uri = pathToFileURL(filePath).toString();
-
-    const diagnostics = convertReportsToDiagnostics(event.result.threats);
-
-    const unusedIgnoreDiagnostics =
-      event.result.unusedIgnores?.map((range) => ({
-        range: range.definedAt,
-        severity: DiagnosticSeverity.Warning,
-        tags: [DiagnosticTag.Unnecessary],
-        message: "Unused promptshield-ignore directive",
-        code: UNUSED_DIRECTIVE_CODE,
-        source: SOURCE,
-      })) || [];
-
-    connection.sendDiagnostics({
-      uri,
-      diagnostics: [...diagnostics, ...unusedIgnoreDiagnostics],
-    });
-
-    if (event.result.threats.length > 0) {
-      threatsFound += event.result.threats.length;
-
-      allThreats.push({
-        uri: event.path,
-        threats: event.result.threats,
-      });
-    }
-  }
-
-  progress.done();
-
-  connection.sendNotification(NOTIFY_SCAN_COMPLETED);
-
-  await generateWorkspaceReport(rootPath, allThreats, threatsFound);
-
-  connection.window.showInformationMessage(
-    `PromptShield: Scan complete. ${threatsFound} threats found in ${scannedFiles} files.`,
-  );
-};
+interface WorkspaceOperationStats {
+  rootPath: string;
+  threatsFound: number;
+  threatsFixed: number;
+  scannedFiles: number;
+}
 
 /**
- * Scans the entire workspace and automatically applies fixes to files.
+ * Shared workspace scan/fix runner with progress reporting and report generation.
  */
-export const handleWorkspaceFix = async (
+const runWorkspaceOperation = async (
   connection: Connection,
   workspaceRoot: string,
   options: LspConfig & { force?: boolean },
-): Promise<void> => {
-  if (!workspaceRoot) return;
+  title: string,
+  verb: string,
+  createStream: (
+    rootPath: string,
+    config: {
+      forceFullScan: boolean;
+      minSeverity?: LspConfig["minSeverity"];
+      noInlineIgnore?: boolean;
+      cacheMode?: LspConfig["cacheMode"];
+    },
+  ) => ReturnType<typeof scanWorkspace>,
+  onEvent?: (
+    rootPath: string,
+    event: Awaited<
+      ReturnType<typeof scanWorkspace> extends AsyncGenerator<infer T>
+        ? T
+        : never
+    >,
+  ) => void,
+): Promise<WorkspaceOperationStats | null> => {
+  if (!workspaceRoot) return null;
 
   const rootPath = fileURLToPath(workspaceRoot);
   const { force = false, minSeverity, noInlineIgnore, cacheMode } = options;
@@ -137,27 +86,29 @@ export const handleWorkspaceFix = async (
 
   const progress = await connection.window.createWorkDoneProgress();
 
-  progress.begin("PromptShield: Fixing Workspace", 0, "Initializing...", true);
+  progress.begin(title, 0, "Initializing...", true);
 
   const allThreats: {
     uri: string;
     threats: ThreatReport[];
   }[] = [];
 
-  for await (const event of scanAndFixWorkspace([], rootPath, {
+  for await (const event of createStream(rootPath, {
     forceFullScan: force,
     minSeverity,
     noInlineIgnore,
     cacheMode,
-    write: true,
   })) {
     if (progress.token.isCancellationRequested) break;
 
     scannedFiles++;
-    progress.report(event.progress, `Fixing ${event.name}`);
+    progress.report(event.progress, `${verb} ${event.name}`);
+
+    onEvent?.(rootPath, event);
 
     if (event.result.threats.length > 0) {
       threatsFound += event.result.threats.length;
+
       allThreats.push({
         uri: event.path,
         threats: event.result.threats,
@@ -175,7 +126,82 @@ export const handleWorkspaceFix = async (
 
   await generateWorkspaceReport(rootPath, allThreats, threatsFound);
 
+  return { rootPath, threatsFound, threatsFixed, scannedFiles };
+};
+
+export const handleWorkspaceScan = async (
+  connection: Connection,
+  workspaceRoot: string,
+  options: LspConfig & { force?: boolean },
+): Promise<void> => {
+  const stats = await runWorkspaceOperation(
+    connection,
+    workspaceRoot,
+    options,
+    "PromptShield: Scanning Workspace",
+    "Scanning",
+    (rootPath, cfg) => scanWorkspace([], rootPath, cfg),
+    (rootPath, event) => {
+      const filePath = path.join(rootPath, event.path);
+      const uri = pathToFileURL(filePath).toString();
+
+      const diagnostics = convertReportsToDiagnostics(event.result.threats);
+
+      const unusedIgnoreDiagnostics =
+        event.result.unusedIgnores?.map((range) => ({
+          range: range.definedAt,
+          severity: DiagnosticSeverity.Warning,
+          tags: [DiagnosticTag.Unnecessary],
+          message: "Unused promptshield-ignore directive",
+          code: UNUSED_DIRECTIVE_CODE,
+          source: SOURCE,
+        })) || [];
+
+      const combinedDiagnostics = [...diagnostics, ...unusedIgnoreDiagnostics];
+      if (combinedDiagnostics.length > 0) {
+        publishedDiagnosticUris.add(uri);
+        connection.sendDiagnostics({
+          uri,
+          diagnostics: combinedDiagnostics,
+        });
+      } else if (publishedDiagnosticUris.has(uri)) {
+        publishedDiagnosticUris.delete(uri);
+        connection.sendDiagnostics({
+          uri,
+          diagnostics: [],
+        });
+      }
+    },
+  );
+
+  if (!stats) return;
+
   connection.window.showInformationMessage(
-    `PromptShield: Fix complete. Fixed ${threatsFixed} of ${threatsFound} threats in ${scannedFiles} files.`,
+    `PromptShield: Scan complete. ${stats.threatsFound} threats found in ${stats.scannedFiles} files.`,
+  );
+};
+
+/**
+ * Scans the entire workspace and automatically applies fixes to files.
+ */
+export const handleWorkspaceFix = async (
+  connection: Connection,
+  workspaceRoot: string,
+  options: LspConfig & { force?: boolean },
+): Promise<void> => {
+  const stats = await runWorkspaceOperation(
+    connection,
+    workspaceRoot,
+    options,
+    "PromptShield: Fixing Workspace",
+    "Fixing",
+    (rootPath, cfg) =>
+      scanAndFixWorkspace([], rootPath, { ...cfg, write: true }),
+  );
+
+  if (!stats) return;
+
+  connection.window.showInformationMessage(
+    `PromptShield: Fix complete. Fixed ${stats.threatsFixed} of ${stats.threatsFound} threats in ${stats.scannedFiles} files.`,
   );
 };

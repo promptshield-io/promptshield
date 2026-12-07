@@ -1,4 +1,4 @@
-import { scan } from "@promptshield/core";
+import { scan, type ThreatReport } from "@promptshield/core";
 import { filterThreats } from "@promptshield/ignore";
 import {
   type Connection,
@@ -27,7 +27,7 @@ export const validateDocument = async (
   document: TextDocument,
   connection: Connection,
   config: LspConfig,
-): Promise<void> => {
+): Promise<ThreatReport[] | null> => {
   const text = document.getText();
 
   const { maxFileSize, noInlineIgnore, minSeverity } = {
@@ -37,7 +37,7 @@ export const validateDocument = async (
 
   if (maxFileSize > 0 && text.length > maxFileSize) {
     connection.sendDiagnostics({ uri: document.uri, diagnostics: [] });
-    return;
+    return null;
   }
 
   const { threats } = scan(text, { minSeverity });
@@ -64,4 +64,6 @@ export const validateDocument = async (
     uri: document.uri,
     diagnostics: [...threatDiagnostics, ...unusedIgnoreDiagnostics],
   });
+
+  return result.threats;
 };

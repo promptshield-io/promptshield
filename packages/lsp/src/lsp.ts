@@ -1,4 +1,4 @@
-import { scan } from "@promptshield/core";
+import { scan, type ThreatReport } from "@promptshield/core";
 import { filterThreats } from "@promptshield/ignore";
 import {
   createConnection,
@@ -68,6 +68,10 @@ export const startLspServer = () => {
    * Debounce timers per document URI.
    */
   const debounceMap = new Map<string, NodeJS.Timeout>();
+  const scanCache = new Map<
+    string,
+    { version: number; threats: ThreatReport[] }
+  >();
 
   /**
    * Global LSP configuration.
@@ -179,13 +183,30 @@ export const startLspServer = () => {
       clearTimeout(existing);
     }
 
-    const timeout = setTimeout(() => {
-      validateDocument(document, connection, globalConfig);
+    const timeout = setTimeout(async () => {
+      const threats = await validateDocument(
+        document,
+        connection,
+        globalConfig,
+      );
+      if (threats) {
+        scanCache.set(uri, { version: document.version, threats });
+      }
       debounceMap.delete(uri);
     }, globalConfig.debounceMs);
 
     debounceMap.set(uri, timeout);
   };
+
+  documents.onDidClose?.((change) => {
+    const uri = change.document.uri;
+    const existing = debounceMap.get(uri);
+    if (existing) {
+      clearTimeout(existing);
+      debounceMap.delete(uri);
+    }
+    scanCache.delete(uri);
+  });
 
   /**
    * Provide code actions for the active document.
@@ -194,9 +215,24 @@ export const startLspServer = () => {
     const document = documents.get(params.textDocument.uri);
     if (!document) return null;
 
-    const text = document.getText();
-    const result = scan(text);
-    const { threats } = filterThreats(text, result.threats);
+    const cached = scanCache.get(document.uri);
+    let threats: ThreatReport[];
+
+    if (cached && cached.version === document.version) {
+      threats = cached.threats;
+    } else {
+      const text = document.getText();
+      const maxFileSize =
+        globalConfig.maxFileSize ?? DEFAULT_CONFIG.maxFileSize;
+      if (maxFileSize > 0 && text.length > maxFileSize) {
+        return null;
+      }
+      const result = scan(text, { minSeverity: globalConfig.minSeverity });
+      threats = filterThreats(text, result.threats, {
+        noInlineIgnore: globalConfig.noInlineIgnore,
+      }).threats;
+      scanCache.set(document.uri, { version: document.version, threats });
+    }
 
     /*
      * Filter threats to those intersecting the requested range.

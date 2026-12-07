@@ -9,7 +9,7 @@ To achieve split-second feedback on large monolithic repositories, `@promptshiel
 
 The cache engine is designed around three strict principles:
 
-1. **Agility**: Cache writes are "fire-and-forget". They must *never* block scanner throughput. Operations continue even if a cache write fails due to permissions.
+1. **Agility**: Cache writes are non-blocking. In `single` mode, workspace scans buffer updates in memory and flush `cache.json` once at the end of the scan via `flush()`, avoiding per-file lock contention. Operations continue even if a cache write fails due to permissions.
 2. **Base-lining**: The cache stores the raw scan results computed at `minSeverity: "LOW"` with inline directives *enabled*. Presentation filtering (e.g. CLI flags for `minSeverity: "CRITICAL"`) is always calculated in-memory *after* cache retrieval. This ensures changing CLI flags does not require a cache rebuild.
 3. **Validation**: An entry is considered valid immediately if its file modification time (`mtimeMs`) and file size exactly match the cached metadata.
 
@@ -39,8 +39,8 @@ Each hashed file path receives its own tiny `.json` manifest globally housed in 
 
 The engine counts your files on initialization.
 
-- If size `> 1000` files: Promotes to `split` mode.
-- If size `<= 1000` files: Reverts to `single` mode.
+- If size `> 1500` files: Promotes to `split` mode.
+- If size `<= 1500` files: Reverts to `single` mode.
 
 The state is deterministically written to `.promptshield/state.json`.
 

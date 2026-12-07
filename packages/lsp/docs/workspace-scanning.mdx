@@ -15,7 +15,7 @@ To do this, it acts as a protocol bridge between your IDE and the high-performan
 
 When a workspace scan is initiated (via the `promptshield.scanWorkspace` command), the LSP server leverages the `$/progress` window capabilities of the Language Server Protocol.
 
-Because `@promptshield/workspace` streams results via an Async Generator, the LSP receives events and dispatches deterministic progress percentages back to the IDE's UI in real-time, completely non-blocking the main extension thread.
+Because `@promptshield/workspace` streams results via an Async Generator, the LSP receives events and dispatches deterministic progress percentages back to the IDE's UI in real-time, completely non-blocking the main extension thread. Diagnostics are only emitted for files with active findings (or to clear previously flagged files), avoiding redundant IPC traffic for clean files.
 
 ## Markdown Report Generation
 
